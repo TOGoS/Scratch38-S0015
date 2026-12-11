@@ -74,7 +74,7 @@ export default class SpanMan {
 		this.#fullRedrawRequested = fullRedrawRequested;
 	}
 	
-	get viewRect() {
+	get viewRect() : ViewportRect {
 		return this.#viewRect;
 	}
 	
@@ -98,7 +98,7 @@ export default class SpanMan {
 		}
 		return new SpanMan(newSpans, this.#viewRect, newDirtyRegions ?? emptyMap(), this.#fullRedrawRequested);
 	}
-	withFullRedrawRequested() {
+	withFullRedrawRequested() : SpanMan {
 		if( this.#fullRedrawRequested ) return this;
 		return new SpanMan(this.#textSpans, this.#viewRect, new Map(), true);
 	}

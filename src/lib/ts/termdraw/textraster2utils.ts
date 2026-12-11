@@ -2,9 +2,12 @@ import TextRaster2, { Character, Style } from './TextRaster2.ts';
 import DrawCommand from './DrawCommand.ts';
 import AABB2D from './AABB2D.ts';
 import Vec2D from './Vec2D.ts';
+
+function assert(condition:unknown, message:string="Assertion failed") : asserts condition {
+	if( !condition ) throw new Error(message);
+}
 import { DEFAULT_STYLE } from './ansi.ts';
 import { intersection } from './boundsutils.ts';
-import { assert } from 'https://deno.land/std@0.165.0/testing/asserts.ts';
 
 function actualChangedRegions(rasterA:TextRaster2, rasterB:TextRaster2, regions:Iterable<AABB2D<number>>) : Iterable<AABB2D<number>> {
 	// TODO: Check raster data, only emit sub-regions that actually differ
@@ -253,7 +256,7 @@ export function textToRaster(text:string, style:Style) : TextRaster2 {
 	})
 }
 
-export function drawTextToRaster(canvas:TextRaster2, offset:Vec2D<number>, text:string, style:Style) {
+export function drawTextToRaster(canvas:TextRaster2, offset:Vec2D<number>, text:string, style:Style) : TextRaster2 {
 	// This way is 'simple'
 	const textRaster = textToRaster(text,style);
 	return blitToRaster(canvas, offset, textRaster);

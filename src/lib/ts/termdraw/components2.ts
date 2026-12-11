@@ -284,7 +284,7 @@ export class SizedCompoundRasterable implements BoundedRasterable {
 		this.#children = children;
 	}
 	
-	get bounds() { return this.#background.bounds; }
+	get bounds() : AABB2D<number> { return this.#background.bounds; }
 	
 	rasterForRegion(region: AABB2D<number>): TextRaster2 {
 		const debugBounds = false;
@@ -323,17 +323,17 @@ export class PaddingRasterable implements AbstractRasterable, PackedRasterable, 
 		this.#bounds = bounds;
 		this.#background = background;
 	}
-	get bounds() { return this.#bounds; }
+	get bounds() : AABB2D<number> { return this.#bounds; }
 	pack(): PackedRasterable {
 		return this;
 	}
 	fillSize(size: Vec2D<number>): BoundedRasterable {
 		return new PaddingRasterable(sizeToBounds(size), this.#background);
 	}
-	rasterForRegion(region:AABB2D<number>) {
+	rasterForRegion(region:AABB2D<number>) : TextRaster2 {
 		return this.#background.rasterForRegion(region);
 	}
-	rasterForSize(size:Vec2D<number>) {
+	rasterForSize(size:Vec2D<number>) : TextRaster2 {
 		return this.#background.rasterForRegion(sizeToBounds(size));
 	}
 }
@@ -679,7 +679,7 @@ class AbstractFlexRasterable implements AbstractRasterable {
 	}
 }
 
-export function makeFlex(along:FlexDirection, background:RegionFillingRasterableGenerator, children:FlexChild<AbstractRasterable>[], options:Omit<FlexOptions, "alongDirection">={}) {
+export function makeFlex(along:FlexDirection, background:RegionFillingRasterableGenerator, children:FlexChild<AbstractRasterable>[], options:Omit<FlexOptions, "alongDirection">={}) : AbstractRasterable {
 	return new AbstractFlexRasterable(background, children, massageFlexOptions({alongDirection:along, ...options}));
 }
 
@@ -812,7 +812,7 @@ export function makeChildBorderGenerator(toRast:(maskValues:ByteRaster) => TextR
 	};
 }
 
-export function makeBorderedAbstractRasterable(borderDrawer:SizeFillingRasterableGenerator, borderWidth:number, interior:AbstractRasterable) {
+export function makeBorderedAbstractRasterable(borderDrawer:SizeFillingRasterableGenerator, borderWidth:number, interior:AbstractRasterable) : AbstractBorderRasterable {
 	return new AbstractBorderRasterable(interior, borderWidth, borderDrawer);
 }
 

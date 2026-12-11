@@ -20,7 +20,7 @@ export default class TUIRenderStateManager {
 		this.#renderer = renderer;
 	}
 	
-	get state() {
+	get state() : "off"|"starting"|"on"|"stopping" {
 		return this.#state;
 	}
 	

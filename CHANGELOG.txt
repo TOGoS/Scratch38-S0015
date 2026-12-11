@@ -10,6 +10,14 @@ Fixes:
   - Screen size variable gives an actionable error when there is no console,
     and `--screen-size=...` now prevents the console watched from being constructed
     at all (which is important for avoiding having the error thrown!)
+Refactoring:
+  - Added explicit return types to exported functions so `deno publish`
+    no longer reports slow types.
+  - Removed the remaining non-JSR `https` imports from library code:
+    `ansi.ts` uses its own `CLEAR_SCREEN` instead of `deno.land/x/tui`,
+    `BoxDrawr.ts`'s stray top-level test moved to `BoxDrawr.test.ts`,
+    and `textraster2utils.ts` uses a local `assert` helper instead of
+    `deno.land/std`.
 TODO:
   - Copy format task from S0039 (use `deno fmt`, then fix blank lines).
 ---------------------------------------------------------------------------------------------------

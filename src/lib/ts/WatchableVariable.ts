@@ -56,6 +56,6 @@ export function makeReadonlyWatchable<T>(
 	initialValue:T,
 	internalUpdater: InternalUpdater<T> = ()=>{},
 	valueEqualityTester : ValueEqualityTester<T> = DEFAULT_VALUE_EQUALITY_TESTER
-) {
+) : WatchableVariable<T> {
 	return new ReadonlyWatchableVariable(initialValue, internalUpdater, valueEqualityTester);
 }

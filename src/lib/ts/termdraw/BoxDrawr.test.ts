@@ -2,6 +2,18 @@ import { assertEquals } from "https://deno.land/std@0.165.0/testing/asserts.ts";
 import BoxDrawr from './BoxDrawr.ts';
 import { BDC_PROP_MASK, BDC_PROP_VALUES, BDC_PROP_SHIFTS, BOX_DRAWING_CHAR_PROPS } from './boxcharprops.ts';
 
+Deno.test("vertical light char props", () => {
+	const bdchars : (string|undefined)[] = [];
+	for( const k in BOX_DRAWING_CHAR_PROPS ) {
+		bdchars[BOX_DRAWING_CHAR_PROPS[k]] = k;
+	}
+	const { UP, DOWN, RIGHT } = BDC_PROP_SHIFTS;
+	const { LIGHT } = BDC_PROP_VALUES;
+	
+	assertEquals(bdchars[(LIGHT << UP) | (LIGHT << DOWN)], "│");
+	assertEquals(bdchars[(LIGHT << UP) | (LIGHT << RIGHT)], "└");
+});
+
 Deno.test("Vertical line", () => {
 	const boxdrawr = new BoxDrawr(3, 3);
 	boxdrawr.addLine(1,0,1,2,BDC_PROP_VALUES.LIGHT);

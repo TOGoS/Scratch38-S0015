@@ -22,7 +22,7 @@ export async function toList<T>(iter:AsyncIterable<T>|Iterable<T>) : Promise<T[]
 	}
 }
 
-export async function* toBytes(chunks : AsyncIterable<Uint8Array>) {
+export async function* toBytes(chunks : AsyncIterable<Uint8Array>) : AsyncGenerator<number> {
 	for await( const chunk of chunks ) {
 		for( const byte of chunk ) {
 			yield byte;

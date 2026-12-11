@@ -5,7 +5,7 @@ import BoxDrawr from './BoxDrawr.ts';
 import { makeChildBorderGenerator } from './components2.ts';
 import { Style } from './TextRaster2.ts';
 
-export function makeChildLineBorderGenerator(lineStyle:LineStyle, charStyle:Style) {
+export function makeChildLineBorderGenerator(lineStyle:LineStyle, charStyle:Style) : ReturnType<typeof makeChildBorderGenerator> {
 	return makeChildBorderGenerator(maskRast => {
 		const w = maskRast.size.x, h = maskRast.size.y;
 		const boxDrawr = new BoxDrawr(w, h);
