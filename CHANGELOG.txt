@@ -1,4 +1,18 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.0.16
+Date: ???
+Notes:
+  - Moved to JSR, since deno.land/x is now read-only.
+Fixes:
+  - `inputeventparser.test.ts` no longer imports from the SG-P28 project.
+  - Timer handles are typed with `ReturnType<typeof setTimeout/setInterval>`
+    so code type-checks whether timers are numbers or Node Timeout objects.
+  - Screen size variable gives an actionable error when there is no console,
+    and `--screen-size=...` now prevents the console watched from being constructed
+    at all (which is important for avoiding having the error thrown!)
+TODO:
+  - Copy format task from S0039 (use `deno fmt`, then fix blank lines).
+---------------------------------------------------------------------------------------------------
 Version: 0.0.14
 Date: 2025-09-07
 Features:

@@ -1,0 +1,55 @@
+{
+	"name": "@togos/s38s15",
+	"version": "0.0.15-dev",
+	"license": "MIT",
+	"fmt": {
+		"useTabs": true,
+		"newLineKind": "lf",
+		"exclude": [
+			"*.md"
+		]
+	},
+	"tasks": {
+		"test": "deno test --check=all"
+	},
+	"publish": {
+		"include": [
+			"LICENSE",
+			"README.md",
+			"src/**/*.ts",
+			"deno.json"
+		],
+		"exclude": [
+			"**/*.test.ts",
+			"tools/**",
+			"AGENT-DEVLOG.md",
+			"AGENTS.md",
+			"CONTRIBUTING.md",
+			".worktrees/**"
+		]
+	},
+	"exports": {
+		"./termdraw/AABB2D": "./src/lib/ts/termdraw/AABB2D.ts",
+		"./termdraw/ansi": "./src/lib/ts/termdraw/ansi.ts",
+		"./termdraw/boundsutils": "./src/lib/ts/termdraw/boundsutils.ts",
+		"./termdraw/boxcharprops": "./src/lib/ts/termdraw/boxcharprops.ts",
+		"./termdraw/boxdrawcomponents2": "./src/lib/ts/termdraw/boxdrawcomponents2.ts",
+		"./termdraw/BoxDrawr": "./src/lib/ts/termdraw/BoxDrawr.ts",
+		"./termdraw/components2": "./src/lib/ts/termdraw/components2.ts",
+		"./termdraw/DrawCommand": "./src/lib/ts/termdraw/DrawCommand.ts",
+		"./termdraw/PSTextSpan": "./src/lib/ts/termdraw/PSTextSpan.ts",
+		"./termdraw/SpanMan": "./src/lib/ts/termdraw/SpanMan.ts",
+		"./termdraw/TextRaster2": "./src/lib/ts/termdraw/TextRaster2.ts",
+		"./termdraw/textraster2utils": "./src/lib/ts/termdraw/textraster2utils.ts",
+		"./termdraw/TextRaster": "./src/lib/ts/termdraw/TextRaster.ts",
+		"./termdraw/TUIRenderStateManager": "./src/lib/ts/termdraw/TUIRenderStateManager.ts",
+		"./termdraw/Vec2D": "./src/lib/ts/termdraw/Vec2D.ts",
+		"./termdraw/vecutils": "./src/lib/ts/termdraw/vecutils.ts",
+		"./termdraw/ViewportRect": "./src/lib/ts/termdraw/ViewportRect.ts",
+		"./terminput/escapeparser": "./src/lib/ts/terminput/escapeparser.ts",
+		"./terminput/inputeventparser": "./src/lib/ts/terminput/inputeventparser.ts",
+		"./terminput/KeyEvent": "./src/lib/ts/terminput/KeyEvent.ts",
+		"./tuiappframework3": "./src/lib/ts/tuiappframework3.ts",
+		"./WatchableVariable": "./src/lib/ts/WatchableVariable.ts"
+	}
+}
