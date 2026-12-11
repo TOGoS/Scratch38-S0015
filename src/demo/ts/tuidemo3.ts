@@ -739,7 +739,12 @@ function makeDenoScreenSizeVariable(initalValue:Vec2D<number>, refreshInterval:n
 		initalValue,
 		(abortSignal, setter) => {
 			const refreshScreenSize = () => {
-				const cs = Deno.consoleSize();
+				let cs : ReturnType<typeof Deno.consoleSize>;
+				try {
+					cs = Deno.consoleSize();
+				} catch( e ) {
+					throw new Error("Could not get console size (no terminal attached?); pass --screen-size=<columns>,<rows> to set one explicitly.", {cause: e});
+				}
 				const vec = {x:cs.columns, y:cs.rows};
 				setter(vec);
 			}
@@ -763,6 +768,19 @@ function makeDenoScreenSizeVariable(initalValue:Vec2D<number>, refreshInterval:n
 		},
 		vec2dsAreEqual
 	);
+}
+
+function makeWatchableVariableWithDeferredConstruction<T>( supplier:() => WatchableVariable<T> ) : WatchableVariable<T> {
+	let inner : WatchableVariable<T>|undefined = undefined;
+	const get = () => inner ??= supplier();
+	return {
+		get value() { return get().value; },
+		addEventListener(type, listener, opts) { get().addEventListener(type, listener, opts); },
+		removeEventListener(type, listener) {
+			if( inner === undefined ) return; // Don't bother creating it just to remove a listener that was never added!
+			get().removeEventListener(type, listener);
+		},
+	};
 }
 
 function parseMain(args:string[]) : Spawner<DenoProcLikeSpawnContext,Waitable<number>> {
@@ -861,7 +879,12 @@ if( import.meta.main ) {
 		stdin : Deno.stdin ,
 		stdout: Deno.stdout,
 		stderr: Deno.stderr,
-		screenSizeVar: makeDenoScreenSizeVariable({x: 40, y: 20}, 1000),
+		// The context created by parseMain might override this,
+		// and we must avoid actually constructing the Deno screen size variable
+		// until it's actually used, since it throws an error if there's no console!
+		screenSizeVar: makeWatchableVariableWithDeferredConstruction(
+			() => makeDenoScreenSizeVariable({x: 40, y: 20}, 1000)
+		),
 		registerCleanup: (cb : ()=>void) => {
 			Deno.addSignalListener("SIGINT", cb);
 		},
