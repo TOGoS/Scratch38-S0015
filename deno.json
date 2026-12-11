@@ -1,6 +1,6 @@
 {
 	"name": "@togos/s38s15",
-	"version": "0.0.15-dev",
+	"version": "0.0.16",
 	"license": "MIT",
 	"fmt": {
 		"useTabs": true,
