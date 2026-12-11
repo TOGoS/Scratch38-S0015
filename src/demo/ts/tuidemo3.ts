@@ -157,7 +157,7 @@ class WCAppInstance extends DemoAppInstance implements SizedRasterable {
 	}
 	
 	override _cleanup() : Promise<void> {
-		if( typeof this._refreshTimer == 'number' ) {
+		if( this._refreshTimer !== undefined ) {
 			clearInterval(this._refreshTimer);
 			this._refreshTimer = undefined;
 		}
@@ -172,7 +172,7 @@ class WCAppInstance extends DemoAppInstance implements SizedRasterable {
 		lineCount: 0,
 	};
 	
-	_refreshTimer : number|undefined;
+	_refreshTimer : ReturnType<typeof setInterval>|undefined;
 	
 	_generateScene() : SizedRasterable {
 		const now = new Date();
@@ -745,7 +745,7 @@ function makeDenoScreenSizeVariable(initalValue:Vec2D<number>, refreshInterval:n
 			}
 			
 			let signalListenerAdded : boolean = false;
-			let interval : number|undefined = undefined;
+			let interval : ReturnType<typeof setInterval>|undefined = undefined;
 			
 			refreshScreenSize();
 			
@@ -758,7 +758,7 @@ function makeDenoScreenSizeVariable(initalValue:Vec2D<number>, refreshInterval:n
 			
 			abortSignal.addEventListener("abort", () => {
 				if(signalListenerAdded) Deno.removeSignalListener("SIGWINCH", refreshScreenSize);
-				if(interval) clearInterval(interval);
+				if(interval !== undefined) clearInterval(interval);
 			});
 		},
 		vec2dsAreEqual

@@ -5,7 +5,7 @@ export type TUIRenderer = (writer:WritableStreamDefaultWriter) => Promise<unknow
 const textEncoder = new TextEncoder();
 
 export default class TUIRenderStateManager {
-	#redrawTimeout : number|undefined = undefined;
+	#redrawTimeout : ReturnType<typeof setTimeout>|undefined = undefined;
 	#out : WritableStreamDefaultWriter;
 	#writeProm : Promise<unknown> = Promise.resolve();
 	#renderer : TUIRenderer;
