@@ -1,5 +1,4 @@
 import { assertEquals } from 'https://deno.land/std@0.165.0/testing/asserts.ts';
-import { toChunkIterator } from '../../../../../SG-P28/src/main/ts/streamiter.ts';
 import { toChunks, toList } from '../_util/asynciterableutil.ts';
 import { inputEvents } from './inputeventparser.ts';
 
