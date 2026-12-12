@@ -266,6 +266,13 @@ export async function runTuiApp<Result>(
 	}
 }
 
+function whenAborted( signal:AbortSignal|undefined, handler:(sig:any)=>void ) {
+	if( signal ) {
+		if( signal.aborted ) handler(signal.reason);
+		else signal.addEventListener("abort", () => handler(signal.reason), {once: true});
+	}
+}
+
 export abstract class AbstractAppInstance<Input,Result> extends AbstractWaitable<Result> implements Waitable<Result>, InputHandler<Input> {
 	protected _ctx : PossiblyTUIAppContext;
 	
@@ -273,11 +280,7 @@ export abstract class AbstractAppInstance<Input,Result> extends AbstractWaitable
 		super();
 		this._ctx = ctx;
 		const signal = ctx.interruptSignal;
-		if( signal ) {
-			const interrupt = () => this._handleInterrupt(signal.reason);
-			if( signal.aborted ) interrupt();
-			else signal.addEventListener("abort", interrupt, {once: true});
-		}
+		whenAborted( signal, this._handleInterrupt.bind(this) );
 	}
 	
 	_handleRunResult(prom:Promise<Result>) {
