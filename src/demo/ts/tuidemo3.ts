@@ -631,6 +631,7 @@ const HELP_TEXT_LINES = [
 	"  hello  ; Print some text, sleep a while, exit",
 	"  clock  ; Show a clock, updated every second",
 	"  wc     ; Read from stdin, print counts of bytes/lines read",
+	"  boxes  ; Dynamically arrange some boxes on the screen",
 ];
 
 interface TopArgs {
