@@ -27,6 +27,11 @@ export interface PossiblyTUIAppContext {
 	// Hmm: Directly using Readable/WritableStreams might not be the most useful thing;
 	// will try and find out later.
 	stdin?   : ReadableStream<Uint8Array>;
+	/*
+	 * Aborted when something (e.g. a SIGINT handler) wants the app to stop.
+	 * Apps that care should subscribe and make their wait() promise settle.
+	 */
+	interruptSignal? : AbortSignal;
 	//stdout : WritableStream<Uint8Array>;
 	//stderr : WritableStream<Uint8Array>;
 	writeOut(text:string) : Promise<void>;
@@ -98,6 +103,12 @@ export interface TUIAppRunnerContext {
 	stdout : WritableStreamDefaultWriter;
 	outputMode: "screen"|"lines";
 	screenSizeVar : WatchableVariable<Vec2D<number>>;
+	/*
+	 * Aborted when something (e.g. a SIGINT handler) wants the app to stop.
+	 * runTuiApp forwards this to the app instance's interrupt() method;
+	 * it's up to the app to make its wait() promise settle.
+	 */
+	interruptSignal? : AbortSignal;
 	/*
 	 * Register 'finally' blocks, in case `finally` doesn't actually work
 	 * but the runtime has other ways to try to make sure they are run,
@@ -233,6 +244,7 @@ export async function runTuiApp<Result>(
 			stdin   : stdin,
 			writeOut: outMan.writeOut,
 			setScene: outMan.setScene,
+			interruptSignal: ctx.interruptSignal,
 		});
 		
 		// App is started!
@@ -260,10 +272,21 @@ export abstract class AbstractAppInstance<Input,Result> extends AbstractWaitable
 	constructor(ctx:PossiblyTUIAppContext) {
 		super();
 		this._ctx = ctx;
+		const signal = ctx.interruptSignal;
+		if( signal ) {
+			const interrupt = () => this._handleInterrupt(signal.reason);
+			if( signal.aborted ) interrupt();
+			else signal.addEventListener("abort", interrupt, {once: true});
+		}
 	}
 	
 	_handleRunResult(prom:Promise<Result>) {
 		prom.then(this._resolve, this._reject);
+	}
+	
+	/** Called when the app is asked to stop (e.g. by SIGINT).  Override to exit gracefully. */
+	protected _handleInterrupt(reason:unknown) : void {
+		this._reject(new Error(`Interrupted: ${String(reason)}`));
 	}
 	
 	handleInput(_rejectinput: Input): void {}

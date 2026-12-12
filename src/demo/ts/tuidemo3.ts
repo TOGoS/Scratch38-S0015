@@ -14,6 +14,8 @@ import KeyEvent from '../../lib/ts/terminput/KeyEvent.ts';
 import { AbstractAppInstance, CleanupCallback, DenoStdinLike, PossiblyTUIAppContext, PossiblyTUIAppSpawner, runTuiApp, TUIAppRunnerContext, Waitable } from '../../lib/ts/tuiappframework3.ts';
 import WatchableVariable, { makeReadonlyWatchable } from '../../lib/ts/WatchableVariable.ts';
 
+const INTERRUPTED_EXIT_CODE : number = 130;
+
 //// Misc helper functions
 
 function sleep(ms:number) {
@@ -38,9 +40,9 @@ class DemoAppInstance extends AbstractAppInstance<KeyEvent,number> {
 		// could be overridden to say goodbye first or use a signal or something idk
 		this._resolve(result);
 	}
-	// deno-lint-ignore no-explicit-any
-	_abort(reason:any) {
-		this._reject(reason);
+	
+	override _handleInterrupt(_reason:unknown) : void {
+		this._requestCleanExit(INTERRUPTED_EXIT_CODE);
 	}
 	
 	override handleInput(input:KeyEvent) {
@@ -48,7 +50,8 @@ class DemoAppInstance extends AbstractAppInstance<KeyEvent,number> {
 			this._requestCleanExit(0);
 		}
 		if(input.key == "c" && input.ctrlKey) {
-			this._abort(new Error("Aborted by user"));
+			// Simulate what SIGINT would do in non-raw mode:
+			this._handleInterrupt("SIGINT");
 		}
 	}
 }
@@ -680,7 +683,7 @@ interface DenoProcLikeSpawnContext {
 // Ideally this would be mostly the same as what `runTuiApp` needs,
 // minus the app's own preferences.  Still thinking on how
 // stdin/stdout/stderr should be represented, since they are not always available.
-type TUIAppSpawnContext = DenoProcLikeSpawnContext & Pick<TUIAppRunnerContext, "screenSizeVar"|"registerCleanup"|"unregisterCleanup">;
+type TUIAppSpawnContext = DenoProcLikeSpawnContext & Pick<TUIAppRunnerContext, "screenSizeVar"|"interruptSignal"|"registerCleanup"|"unregisterCleanup">;
 
 interface Spawner<C,R> {
 	spawn(ctx:C) : R;
@@ -700,6 +703,7 @@ function tuiAppToProcLike<R>(
 				stdout: ctx.stdout.writable.getWriter(),
 				outputMode: ctxOverrides.outputMode,
 				screenSizeVar: ctxOverrides.screenSizeVar ?? ctx.screenSizeVar,
+				interruptSignal: ctx.interruptSignal,
 				registerCleanup: ctx.registerCleanup,
 				unregisterCleanup: ctx.unregisterCleanup,
 			});
@@ -877,27 +881,16 @@ function parseMain(args:string[]) : Spawner<DenoProcLikeSpawnContext,Waitable<nu
 
 if( import.meta.main ) {
 	const cleanupCallbacks = new Set<CleanupCallback>();
+	const interruptController = new AbortController();
 	let handlingSigint = false;
 	// In non-raw mode, Ctrl+C is a SIGINT.  Deno.addSignalListener replaces
-	// the default 'terminate' behavior, so run any registered cleanups
-	// (which leave TUI mode) and then exit ourselves.
+	// the default 'terminate' behavior, so ask the app to interrupt itself;
+	// its wait() should resolve to INTERRUPTED_EXIT_CODE, and the normal exit
+	// path then runs any cleanup (leaving TUI mode).
 	Deno.addSignalListener("SIGINT", () => {
-		void (async () => {
-			// Only try to run the cleanups if we're not already handling sigint.
-			// If handlingSigint, that means the user is mashing Ctrl+C
-			// because our app is hung and we should just quit.
-			if( !handlingSigint) {
-				handlingSigint = true;
-				for( const cb of [...cleanupCallbacks] ) {
-					try {
-						await cb();
-					} catch {
-						// Keep going; we're exiting anyway.
-					}
-				}
-			}
-			Deno.exit(130);
-		})();
+		if( handlingSigint ) Deno.exit(INTERRUPTED_EXIT_CODE); // Second press: stop waiting.
+		handlingSigint = true;
+		interruptController.abort("SIGINT");
 	});
 	const spwanCtx : TUIAppSpawnContext = {
 		stdin : Deno.stdin ,
@@ -909,6 +902,7 @@ if( import.meta.main ) {
 		screenSizeVar: makeWatchableVariableWithDeferredConstruction(
 			() => makeDenoScreenSizeVariable({x: 40, y: 20}, 1000)
 		),
+		interruptSignal: interruptController.signal,
 		registerCleanup: (cb : CleanupCallback) => {
 			cleanupCallbacks.add(cb);
 		},
@@ -916,6 +910,6 @@ if( import.meta.main ) {
 			cleanupCallbacks.delete(cb);
 		},
 	};
-	
+
 	Deno.exit(await parseMain(Deno.args).spawn(spwanCtx).wait())
 }
