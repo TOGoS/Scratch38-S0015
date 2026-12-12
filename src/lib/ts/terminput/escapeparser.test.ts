@@ -12,6 +12,11 @@ Deno.test("read a '[' escape sequence", async () => {
 	const charishes = await toList(toCharishes(toAsyncIterable(input)));
 	assertEquals([{type: "EscapeSequence", code1: "[", params: [11], code2: "~"}], charishes);
 });
+Deno.test("read an SS3 escape sequence", async () => {
+	const input = new TextEncoder().encode("\x1bOP");
+	const charishes = await toList(toCharishes(toAsyncIterable(input)));
+	assertEquals([{type: "EscapeSequence", code1: "O", params: [], code2: "P"}], charishes);
+});
 Deno.test("read a longer '[' escape sequence", async () => {
 	const input = new TextEncoder().encode("\x1b[10;20H");
 	const charishes = await toList(toCharishes(toAsyncIterable(input)));

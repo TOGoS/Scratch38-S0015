@@ -63,6 +63,23 @@ Deno.test("read an F1", async () => {
 	}]);
 });
 
+Deno.test("read an F1 sent as SS3", async () => {
+	const actualEvents = await toList(inputEvents(toChunks("\x1bOP")));
+	assertEquals(actualEvents, [{
+		charish: {
+			type: 'EscapeSequence',
+			code1: "O",
+			params: [],
+			code2: "P",
+		},
+		type: 'keypress',
+		key: "F1",
+		shiftKey: false,
+		metaKey: false,
+		ctrlKey: false,
+	}]);
+});
+
 Deno.test("read an F8", async () => {
 	const actualEvents = await toList(inputEvents(toChunks("\x1b[19~")));
 	assertEquals(actualEvents, [{

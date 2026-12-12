@@ -63,6 +63,14 @@ async function readCharish(byteStream:Peekerator<number>) : Promise<Charish|null
 				}
 			}
 		}
+	} else if( code1.value == 79 ) { // 'O' - SS3 sequence, e.g. ESC O P for F1
+		const code2 = await byteStream.next();
+		return {
+			type: "EscapeSequence",
+			code1: "O",
+			params: EMPTY_PARAMS,
+			code2: code2.done ? undefined : String.fromCharCode(code2.value),
+		}
 	} else {
 		// TODO: Parse properly.  Until then, these are just 'alt key down'
 		return {

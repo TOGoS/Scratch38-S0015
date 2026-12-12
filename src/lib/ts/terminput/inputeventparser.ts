@@ -23,6 +23,22 @@ function keyFromTildeCode(code:number) : string {
 	}
 }
 
+function keyFromSS3Code(code:string|undefined) : string {
+	switch( code ) {
+	case "P": return "F1";
+	case "Q": return "F2";
+	case "R": return "F3";
+	case "S": return "F4";
+	case "A": return "ArrowUp";
+	case "B": return "ArrowDown";
+	case "C": return "ArrowRight";
+	case "D": return "ArrowLeft";
+	case "H": return "Home";
+	case "F": return "End";
+	default: return "Unidentified";
+	}
+}
+
 function keyFromLetterCode(code:string) : string {
 	switch( code ) {
 	case "A": return "ArrowUp";
@@ -102,6 +118,15 @@ function charishToInputEvent(charish:Charish, metaDown:boolean=false) : KeyEvent
 				key: "Unidentified",
 			};
 		}
+	} else if( charish.code1 == "O" ) {
+		return {
+			charish,
+			type: "keypress",
+			metaKey: metaDown,
+			shiftKey: false,
+			ctrlKey: false,
+			key: keyFromSS3Code(charish.code2),
+		};
 	} else {
 		// TODO: Deal with codes properly.  Until then, assume code1 = character typed with 'alt' down.
 		return charishToInputEvent(charish.code1.charCodeAt(0), true);
