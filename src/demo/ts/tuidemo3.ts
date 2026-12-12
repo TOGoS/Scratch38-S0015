@@ -11,7 +11,7 @@ import { createUniformRaster, drawTextToRaster, textToRaster } from '../../lib/t
 import Vec2D from '../../lib/ts/termdraw/Vec2D.ts';
 import { vec2dsAreEqual } from '../../lib/ts/termdraw/vecutils.ts';
 import KeyEvent from '../../lib/ts/terminput/KeyEvent.ts';
-import { AbstractAppInstance, DenoStdinLike, PossiblyTUIAppContext, PossiblyTUIAppSpawner, runTuiApp, TUIAppRunnerContext, Waitable } from '../../lib/ts/tuiappframework3.ts';
+import { AbstractAppInstance, CleanupCallback, DenoStdinLike, PossiblyTUIAppContext, PossiblyTUIAppSpawner, runTuiApp, TUIAppRunnerContext, Waitable } from '../../lib/ts/tuiappframework3.ts';
 import WatchableVariable, { makeReadonlyWatchable } from '../../lib/ts/WatchableVariable.ts';
 
 //// Misc helper functions
@@ -876,6 +876,29 @@ function parseMain(args:string[]) : Spawner<DenoProcLikeSpawnContext,Waitable<nu
 //   automatically lays things out, can draw boxes, tables, etc
 
 if( import.meta.main ) {
+	const cleanupCallbacks = new Set<CleanupCallback>();
+	let handlingSigint = false;
+	// In non-raw mode, Ctrl+C is a SIGINT.  Deno.addSignalListener replaces
+	// the default 'terminate' behavior, so run any registered cleanups
+	// (which leave TUI mode) and then exit ourselves.
+	Deno.addSignalListener("SIGINT", () => {
+		void (async () => {
+			// Only try to run the cleanups if we're not already handling sigint.
+			// If handlingSigint, that means the user is mashing Ctrl+C
+			// because our app is hung and we should just quit.
+			if( !handlingSigint) {
+				handlingSigint = true;
+				for( const cb of [...cleanupCallbacks] ) {
+					try {
+						await cb();
+					} catch {
+						// Keep going; we're exiting anyway.
+					}
+				}
+			}
+			Deno.exit(130);
+		})();
+	});
 	const spwanCtx : TUIAppSpawnContext = {
 		stdin : Deno.stdin ,
 		stdout: Deno.stdout,
@@ -886,11 +909,11 @@ if( import.meta.main ) {
 		screenSizeVar: makeWatchableVariableWithDeferredConstruction(
 			() => makeDenoScreenSizeVariable({x: 40, y: 20}, 1000)
 		),
-		registerCleanup: (cb : ()=>void) => {
-			Deno.addSignalListener("SIGINT", cb);
+		registerCleanup: (cb : CleanupCallback) => {
+			cleanupCallbacks.add(cb);
 		},
-		unregisterCleanup: (cb : ()=>void) => {
-			Deno.removeSignalListener("SIGINT", cb);
+		unregisterCleanup: (cb : CleanupCallback) => {
+			cleanupCallbacks.delete(cb);
 		},
 	};
 	

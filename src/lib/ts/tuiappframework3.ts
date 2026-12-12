@@ -90,6 +90,9 @@ export interface DenoStdinLike {
 	readable : ReadableStream<Uint8Array>;
 }
 
+/** A cleanup callback.  Always async so callers can just await it. */
+export type CleanupCallback = () => Promise<void>;
+
 export interface TUIAppRunnerContext {
 	stdin  : DenoStdinLike;
 	stdout : WritableStreamDefaultWriter;
@@ -100,8 +103,8 @@ export interface TUIAppRunnerContext {
 	 * but the runtime has other ways to try to make sure they are run,
 	 * e.g. Deno.addSignalListener.
 	 */
-	registerCleanup(cb : () => void): void;
-	unregisterCleanup(cb : () => void): void;
+	registerCleanup(cb : CleanupCallback): void;
+	unregisterCleanup(cb : CleanupCallback): void;
 }
 
 export async function runTuiApp<Result>(
